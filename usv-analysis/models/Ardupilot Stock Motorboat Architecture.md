@@ -166,7 +166,7 @@ where $u_k$ is the current forward velocity, $u_{k+1}$ is the new forward veloci
 
 Substituting the acceleration equation from Step 4:
 
-$$ u_{k+1}=u_k+\frac{F_{T,\max}\delta_{T,k}-c_Du_k|u_k|}{m}\Delta t $$
+$$ u_{k+1}=u_k+\frac{T_k-D_k}{m}\Delta t $$
 
 The new water-relative velocity is stored and used during the next simulation step to calculate the new hull drag and acceleration. This process is repeated throughout the simulation.
 
