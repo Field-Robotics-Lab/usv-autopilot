@@ -257,48 +257,45 @@ Both representations are nonlinear due to the quadratic hull drag.
 
   In a physical USV, propeller geometry and propulsion system characteristics may result in different forward and reverse thrust capabilities.
 
-  ## Steady-State Speed
+## Linearization and Speed Plant Transfer Function
 
-At steady state, the boat is traveling at a constant velocity, meaning that its acceleration is zero.
+The speed model is nonlinear due to the quadratic hull drag. Assuming positive forward velocity, the equation of motion becomes:
 
-$$ \dot{u}=0 $$
+$$ m\dot{u}=F_{T,\max}\delta_T-c_Du^2 $$
 
-From Newton's Second Law of Motion:
-
-$$ m\dot{u}=T-D $$
-
-Since the acceleration is zero, the motor thrust must be equal to the hull drag.
-
-$$ T=D $$
-
-Substituting the motor thrust and hull drag equations:
-
-$$ F_{T,\max}\delta_{T,0}=c_Du_0|u_0| $$
-
-Assuming the boat is moving forward ($u_0>0$), the absolute value can be removed.
+At the equilibrium operating point, the boat is traveling at a constant velocity, meaning that acceleration is zero and motor thrust is equal to hull drag.
 
 $$ F_{T,\max}\delta_{T,0}=c_Du_0^2 $$
 
-Solving for the steady-state forward velocity:
+To linearize the model, the forward velocity and normalized throttle are expressed as their equilibrium values plus small changes from those values.
 
-$$ \boxed{u_0=\sqrt{\frac{F_{T,\max}\delta_{T,0}}{c_D}}} $$
+$$ u=u_0+\Delta u $$
 
-Alternatively, the normalized throttle required to maintain a given steady-state forward velocity can be calculated as:
+$$ \delta_T=\delta_{T,0}+\Delta\delta_T $$
 
-$$ \boxed{\delta_{T,0}=\frac{c_Du_0^2}{F_{T,\max}}} $$
+where $u_0$ and $\delta_{T,0}$ are the selected equilibrium velocity and corresponding normalized throttle, while $\Delta u$ and $\Delta\delta_T$ represent small changes from these values.
 
-| Variable | Description | Units |
+Substituting into the nonlinear equation, canceling the equilibrium terms, and neglecting the second-order terms gives:
+
+$$ m\frac{d\Delta u}{dt}+2c_Du_0\Delta u=F_{T,\max}\Delta\delta_T $$
+
+Taking the Laplace transform, assuming zero initial changes from the equilibrium operating point:
+
+$$ (ms+2c_Du_0)\Delta U(s)=F_{T,\max}\Delta\delta_T(s) $$
+
+The final linearized speed plant transfer function is:
+
+$$ \boxed{G_u(s)=\frac{\Delta U(s)}{\Delta\delta_T(s)}=\frac{F_{T,\max}}{ms+2c_Du_0}} $$
+
+This is a first-order transfer function of the form:
+
+$$ G_u(s)=\frac{K}{\tau s+1} $$
+
+| Characteristic | Equation | Units |
 |---|---|---|
-| $u_0$ | Steady-state forward velocity | m/s |
-| $\delta_{T,0}$ | Steady-state normalized throttle | Dimensionless |
-| $F_{T,\max}$ | Maximum motor thrust | N |
-| $c_D$ | Hull drag coefficient | kg/m |
+| DC gain, $K$ | $\frac{F_{T,\max}}{2c_Du_0}$ | m/s per unit normalized throttle |
+| Time constant, $\tau$ | $\frac{m}{2c_Du_0}$ | s |
 
-This relationship shows that the steady-state forward velocity is proportional to the square root of the normalized throttle. Therefore, even though the stock motorboat assumes a linear relationship between throttle and thrust, the relationship between throttle and steady-state velocity is nonlinear due to the quadratic hull drag.
+The transfer function is a linear approximation of the nonlinear speed model and is therefore only valid for small changes in velocity and throttle around the selected operating speed. 
 
-The steady-state velocity and its corresponding normalized throttle establish the equilibrium operating point around which the nonlinear speed model can be linearized.
-
-These assumptions simplify the e stock motorboat dynamics and provide a starting point for the analytical speed model. 
-
-However, replacing the stock parameter values with experimentally determined values may not be sufficient to accurately represent a USV's physical behavior. 
-
+The accuracy of the linear approximation decreases as the boat operates farther from the selected equilibrium velocity.
