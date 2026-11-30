@@ -179,3 +179,84 @@ The tide velocity is then added to the water-relative velocity to calculate the 
     velocity_ef_water += accel_earth * delta_time;
     velocity_ef = velocity_ef_water + tide_velocity_ef;
 ```
+## Final Speed Model
+
+Combining the equations from the previous steps, the forward motion of the motorboat is described by Newton's Second Law of Motion:
+
+$$ m\dot{u}=T-D $$
+
+From Step 2, the hull drag is:
+
+$$ D=c_Du|u| $$
+
+From Step 3, the motor thrust is:
+
+$$ T=F_{T,\max}\delta_T $$
+
+Substituting the thrust and hull drag equations into Newton's Second Law:
+
+$$ m\dot{u}=F_{T,\max}\delta_T-c_Du|u| $$
+
+Solving for the forward acceleration gives the final nonlinear speed model:
+
+$$ \boxed{\dot{u}=\frac{F_{T,\max}\delta_T-c_Du|u|}{m}} $$
+
+| Variable | Description | Units |
+|---|---|---|
+| $m$ | Mass of the boat | kg |
+| $F_{T,\max}$ | Maximum motor thrust | N |
+| $c_D$ | Hull drag coefficient | kg/m |
+| $\delta_T$ | Normalized throttle | Dimensionless |
+| $u$ | Forward water-relative velocity | m/s |
+| $\dot{u}$ | Forward acceleration | m/s² |
+
+The input to the model is the normalized throttle, $\delta_T$, and the output is the forward velocity, $u$. 
+
+The model is nonlinear because the hull drag depends on the square of the forward velocity.
+
+### Stock Motorboat Assumptions and Applicability to the Blackjack USV
+
+- **The boat is traveling in a straight line.**
+
+  This simplifies the speed model by neglecting the effects of turning.
+
+  In a physical USV, rudder deflection and lateral motion can increase hydrodynamic drag and reduce forward velocity.
+
+- **There are no water currents or wave-induced motion.**
+
+  This allows the water-relative and ground-relative velocities to be treated as equal during straight-line motion.
+
+  In a physical USV, water currents and waves can affect the measured velocity, hull resistance, and overall performance of the speed controller.
+
+- **The mass of the boat is constant.**
+
+  The stock motorboat uses a fixed mass. Although the physical mass of the Blackjack can be measured, the effective mass during acceleration may be greater due to the added mass of the surrounding water.
+
+- **Motor thrust is linearly proportional to normalized throttle.**
+
+  This is a significant assumption in the stock motorboat model, as the actual relationship between throttle and thrust in a physical USV may be nonlinear.
+
+  This relationship must be determined experimentally for the Blackjack USV.
+
+- **Motor thrust responds instantaneously to throttle changes.**
+
+  The stock motorboat does not independently model the dynamics of the motor, electronic speed controller (ESC), or propeller.
+
+  In a physical USV, these components introduce delays and transient responses that may affect the overall speed response.
+
+- **Hull drag is proportional to the square of the forward velocity.**
+
+  The stock motorboat uses a constant quadratic drag coefficient.
+
+  In a physical USV, hull resistance may include linear and nonlinear components and may vary with velocity, hull geometry, and operating conditions. 
+
+- **Forward and reverse thrust characteristics are symmetric.**
+
+  The stock motorboat assumes that the motor can produce the same magnitude of thrust in both forward and reverse directions.
+
+  In a physical USV, propeller geometry and propulsion system characteristics may result in different forward and reverse thrust capabilities.
+
+These assumptions simplify the e stock motorboat dynamics and provide a starting point for the analytical speed model. 
+
+However, replacing the stock parameter values with experimentally determined values may not be sufficient to accurately represent a USV's physical behavior. 
+
