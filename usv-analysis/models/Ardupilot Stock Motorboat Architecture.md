@@ -207,17 +207,13 @@ $$ \boxed{u_{k+1}=u_k+\frac{F_{T,\max}\delta_{T,k}-c_Du_k|u_k|}{m}\Delta t} $$
 | $\delta_{T,k}$ | Current normalized throttle | Dimensionless |
 | $\Delta t$ | Simulation time step | s |
 
-The equation calculates the new forward velocity based on the current velocity, normalized throttle, physical characteristics of the boat, and simulation time step.
-
 The continuous-time representation of the speed model is obtained by integrating the forward acceleration over time:
 
 $$ \boxed{u(t)=u(0)+\frac{1}{m}\int_0^t\left[F_{T,\max}\delta_T(\xi)-c_Du(\xi)|u(\xi)|\right]d\xi} $$
 
 where $u(0)$ is the initial forward velocity of the boat and $\xi$ is the integration variable.
 
-Both representations are nonlinear due to the quadratic hull drag. The discrete representation describes the numerical velocity update used by the stock ArduPilot motorboat under the straight-line motion assumption, while the continuous-time representation provides the basis for analytical modeling and linearization.
-
-All physical parameters are maintained as variables so that the stock motorboat parameters can later be replaced with experimentally determined parameters for the Blackjack USV.
+Both representations are nonlinear due to the quadratic hull drag.
 
 ### Stock Motorboat Assumptions and Applicability to the Blackjack USV
 
