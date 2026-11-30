@@ -181,38 +181,43 @@ The tide velocity is then added to the water-relative velocity to calculate the 
 ```
 ## Final Speed Model
 
-Combining the equations from the previous steps, the forward motion of the motorboat is described by Newton's Second Law of Motion:
+Combining the equations from the previous steps, the new forward velocity of the motorboat is calculated using the velocity update equation from Step 6.
 
-$$ m\dot{u}=T-D $$
+$$ u_{k+1}=u_k+\frac{T_k-D_k}{m}\Delta t $$
 
 From Step 2, the hull drag is:
 
-$$ D=c_Du|u| $$
+$$ D_k=c_Du_k|u_k| $$
 
 From Step 3, the motor thrust is:
 
-$$ T=F_{T,\max}\delta_T $$
+$$ T_k=F_{T,\max}\delta_{T,k} $$
 
-Substituting the thrust and hull drag equations into Newton's Second Law:
+Substituting the thrust and hull drag equations into the velocity update equation gives the final discrete speed model:
 
-$$ m\dot{u}=F_{T,\max}\delta_T-c_Du|u| $$
-
-Solving for the forward acceleration gives the final nonlinear speed model:
-
-$$ \boxed{\dot{u}=\frac{F_{T,\max}\delta_T-c_Du|u|}{m}} $$
+$$ \boxed{u_{k+1}=u_k+\frac{F_{T,\max}\delta_{T,k}-c_Du_k|u_k|}{m}\Delta t} $$
 
 | Variable | Description | Units |
 |---|---|---|
+| $u_{k+1}$ | New forward velocity | m/s |
+| $u_k$ | Current forward velocity | m/s |
 | $m$ | Mass of the boat | kg |
 | $F_{T,\max}$ | Maximum motor thrust | N |
 | $c_D$ | Hull drag coefficient | kg/m |
-| $\delta_T$ | Normalized throttle | Dimensionless |
-| $u$ | Forward water-relative velocity | m/s |
-| $\dot{u}$ | Forward acceleration | m/s² |
+| $\delta_{T,k}$ | Current normalized throttle | Dimensionless |
+| $\Delta t$ | Simulation time step | s |
 
-The input to the model is the normalized throttle, $\delta_T$, and the output is the forward velocity, $u$. 
+The equation calculates the new forward velocity based on the current velocity, normalized throttle, physical characteristics of the boat, and simulation time step.
 
-The model is nonlinear because the hull drag depends on the square of the forward velocity.
+The continuous-time representation of the speed model is obtained by integrating the forward acceleration over time:
+
+$$ \boxed{u(t)=u(0)+\frac{1}{m}\int_0^t\left[F_{T,\max}\delta_T(\xi)-c_Du(\xi)|u(\xi)|\right]d\xi} $$
+
+where $u(0)$ is the initial forward velocity of the boat and $\xi$ is the integration variable.
+
+Both representations are nonlinear due to the quadratic hull drag. The discrete representation describes the numerical velocity update used by the stock ArduPilot motorboat under the straight-line motion assumption, while the continuous-time representation provides the basis for analytical modeling and linearization.
+
+All physical parameters are maintained as variables so that the stock motorboat parameters can later be replaced with experimentally determined parameters for the Blackjack USV.
 
 ### Stock Motorboat Assumptions and Applicability to the Blackjack USV
 
@@ -255,6 +260,47 @@ The model is nonlinear because the hull drag depends on the square of the forwar
   The stock motorboat assumes that the motor can produce the same magnitude of thrust in both forward and reverse directions.
 
   In a physical USV, propeller geometry and propulsion system characteristics may result in different forward and reverse thrust capabilities.
+
+  ## Steady-State Speed
+
+At steady state, the boat is traveling at a constant velocity, meaning that its acceleration is zero.
+
+$$ \dot{u}=0 $$
+
+From Newton's Second Law of Motion:
+
+$$ m\dot{u}=T-D $$
+
+Since the acceleration is zero, the motor thrust must be equal to the hull drag.
+
+$$ T=D $$
+
+Substituting the motor thrust and hull drag equations:
+
+$$ F_{T,\max}\delta_{T,0}=c_Du_0|u_0| $$
+
+Assuming the boat is moving forward ($u_0>0$), the absolute value can be removed.
+
+$$ F_{T,\max}\delta_{T,0}=c_Du_0^2 $$
+
+Solving for the steady-state forward velocity:
+
+$$ \boxed{u_0=\sqrt{\frac{F_{T,\max}\delta_{T,0}}{c_D}}} $$
+
+Alternatively, the normalized throttle required to maintain a given steady-state forward velocity can be calculated as:
+
+$$ \boxed{\delta_{T,0}=\frac{c_Du_0^2}{F_{T,\max}}} $$
+
+| Variable | Description | Units |
+|---|---|---|
+| $u_0$ | Steady-state forward velocity | m/s |
+| $\delta_{T,0}$ | Steady-state normalized throttle | Dimensionless |
+| $F_{T,\max}$ | Maximum motor thrust | N |
+| $c_D$ | Hull drag coefficient | kg/m |
+
+This relationship shows that the steady-state forward velocity is proportional to the square root of the normalized throttle. Therefore, even though the stock motorboat assumes a linear relationship between throttle and thrust, the relationship between throttle and steady-state velocity is nonlinear due to the quadratic hull drag.
+
+The steady-state velocity and its corresponding normalized throttle establish the equilibrium operating point around which the nonlinear speed model can be linearized.
 
 These assumptions simplify the e stock motorboat dynamics and provide a starting point for the analytical speed model. 
 
