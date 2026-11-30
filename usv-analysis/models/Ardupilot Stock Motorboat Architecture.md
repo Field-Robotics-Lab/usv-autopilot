@@ -142,3 +142,40 @@ This allows the acceleration to be applied in the direction the boat is travelin
     temp_dcm.from_euler(0.0f, 0.0f, y);
     Vector3f accel_earth = temp_dcm * accel_body;
 ```
+### Step 5. Time Step
+
+The simulation calculates how much time has passed between simulation updates. 
+
+This time step, $\Delta t$, determines how long the acceleration calculated in the previous step is applied to the boat.
+
+[Lines 249–250](https://github.com/ArduPilot/ardupilot/blob/Rover-4.7.2/libraries/SITL/SIM_Sailboat.cpp#L249-L250)
+
+```cpp
+    // how much time has passed?
+    float delta_time = frame_time_us * 1.0e-6f;
+```
+### Step 6. New Velocity
+
+The new velocity of the boat is calculated by multiplying the acceleration by the time step and adding the result to the velocity from the previous simulation step. 
+
+For straight-line motion:
+
+$$ u_{k+1}=u_k+\dot{u}_k\Delta t $$
+
+where $u_k$ is the current forward velocity, $u_{k+1}$ is the new forward velocity, $\dot{u}_k$ is the current forward acceleration, and $\Delta t$ is the simulation time step.
+
+Substituting the acceleration equation from Step 4:
+
+$$ u_{k+1}=u_k+\frac{F_{T,\max}\delta_{T,k}-c_Du_k|u_k|}{m}\Delta t $$
+
+The new water-relative velocity is stored and used during the next simulation step to calculate the new hull drag and acceleration. This process is repeated throughout the simulation.
+
+The tide velocity is then added to the water-relative velocity to calculate the velocity of the boat relative to the ground. For this analysis, water currents are assumed to be zero.
+
+[Lines 317–319](https://github.com/ArduPilot/ardupilot/blob/Rover-4.7.2/libraries/SITL/SIM_Sailboat.cpp#L317-L319)
+
+```cpp
+    // new velocity vector
+    velocity_ef_water += accel_earth * delta_time;
+    velocity_ef = velocity_ef_water + tide_velocity_ef;
+```
