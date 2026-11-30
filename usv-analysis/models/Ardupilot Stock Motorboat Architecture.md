@@ -54,7 +54,7 @@ The steps below show where each term comes from:
 
 [Lines 252-256](https://github.com/ArduPilot/ardupilot/blob/Rover-4.7.2/libraries/SITL/SIM_Sailboat.cpp#L252-L256)
 
-First the velocity saved at the end of the previous step is converted into the boat's frame (Forward, Sideways, Down). Then only the forward speed is saved.
+First the water- relativevelocity saved at the end of the previous step is converted into the boat's frame (Forward, Sideways, Down). Then only the forward speed is saved.
 ```cpp
 // speed in m/s in body frame
     Vector3f velocity_body = dcm.transposed() * velocity_ef_water;
@@ -70,7 +70,7 @@ where  $c_D$ is the stock value drag coefficient, and u is the forward speed pre
 
 [Lines 267-271](https://github.com/ArduPilot/ardupilot/blob/Rover-4.7.2/libraries/SITL/SIM_Sailboat.cpp#L267C5-L271C6)
 
-Forward speed is now used to calculate drag for 
+The forward velocity is used to calculate the hull drag. The absolute value ensures that the drag opposes the direction of motion, whether the boat is traveling forward or backward.
 
 ```cpp
 // hull drag
@@ -112,7 +112,7 @@ $$ m\\dot u = T-D $$
 
 In this step the force is built as a three-part vector (forward, sideways and down). The forward part is thrust plus force forward (0 for a motorboat), minus the drag.
 
-The sideways and down parts are 0 since the stock model has no side or vertical forces.
+The sideways and down components are initially set to zero.
 
 Centripetal acceleration is added to account for the change in direction when the boat is turning.
 
