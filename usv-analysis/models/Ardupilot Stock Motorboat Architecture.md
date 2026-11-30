@@ -114,13 +114,19 @@ In this step the force is built as a three-part vector (forward, sideways and do
 
 The sideways and down parts are 0 since the stock model has no side or vertical forces.
 
-Centripetal acceleration is then added so the boat moves where it points with no sideslip. it changes only the direction of travel, not the speed.
+Centripetal acceleration is added to account for the change in direction when the boat is turning.
 
-Finally, acceleration is converted form the boat's frame into north/east using the boat's heading. This points the forward acceleration towards the boat's heading, so the boat speeds up in that direction. 
+$$ a_y=ru $$
 
-[Lines 287–300](https://github.com/ArduPilot/ardupilot/blob/Rover-4.7.2/libraries/SITL/SIM_Sailboat.cpp#L287C4-L300)  
+where $r$ is the yaw rate in rad/s and $u$ is the forward velocity in m/s. Centripetal acceleration acts perpendicular to the forward motion, changing the direction of travel rather than the forward speed.
 
-``` cpp
+Finally, acceleration is converted from the boat's frame into the Earth frame (North, East, Down) using the boat's heading. 
+
+This allows the acceleration to be applied in the direction the boat is traveling. The effects of roll and pitch are removed from this transformation.
+
+[Lines 287–300](https://github.com/ArduPilot/ardupilot/blob/Rover-4.7.2/libraries/SITL/SIM_Sailboat.cpp#L287-L300)
+
+```cpp
     // accel in body frame due acceleration from sail and deceleration from hull friction
     accel_body = Vector3f((throttle_force + force_fwd) - hull_drag, 0, 0);
     accel_body /= mass;
@@ -129,6 +135,10 @@ Finally, acceleration is converted form the boat's frame into north/east using t
     accel_body.y += radians(yaw_rate) * speed;
 
     // now in earth frame
+    // remove roll and pitch effects from waves
+    float r, p, y;
+    dcm.to_euler(&r, &p, &y);
+    Matrix3f temp_dcm;
+    temp_dcm.from_euler(0.0f, 0.0f, y);
     Vector3f accel_earth = temp_dcm * accel_body;
-
 ```
